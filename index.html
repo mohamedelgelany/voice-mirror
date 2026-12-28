@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VoiceMirror">
+<meta name="description" content="Practice public speaking, presentations and interviews with local audio analysis.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.png"><link rel="icon" href="./icons/icon-192.png"><link rel="stylesheet" href="./style.css">
+<title>VoiceMirror</title>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><img src="./icons/icon-192.png" alt=""><div><strong>Voice<span>Mirror</span></strong><small data-t="tag">مدربك الشخصي للتحدث</small></div></div><button class="ghost" id="lang" aria-label="Switch language">EN</button></header>
+<main>
+<section id="practice">
+<div class="hero"><div class="status"><i></i><span data-t="local">تحليل محلي على جهازك</span></div><h1 data-t="headline">اسمع نفسك.<br>اتكلم بثقة.</h1><p data-t="intro">تدرّب على العروض والمناقشات والمقابلات، واكتشف عاداتك في الكلام من تسجيل حقيقي.</p></div>
+<div class="section-title"><h2 data-t="choose">اختر تدريبك</h2><span data-t="optional">اختياري</span></div>
+<div class="modes" id="modes"></div>
+<div id="prompt" class="prompt"><span data-t="promptLabel">موضوع التدريب</span><p id="prompt-text"></p></div>
+<div class="recorder card">
+<div class="rec-head"><div><h2 data-t="recording">استوديو التسجيل</h2><p id="status" role="status"></p></div><span id="time" class="time" dir="ltr">00:00</span></div>
+<canvas id="wave" width="720" height="120" aria-label="Audio level waveform"></canvas>
+<div class="record-controls"><button class="record" id="record"><span class="record-symbol"></span><span id="record-label"></span></button><label class="import"><span class="upload-icon">↑</span><span data-t="import">استيراد تسجيل</span><input id="file" type="file" accept="audio/*,video/mp4,.m4a,.wav,.mp3,.webm,.aac"></label></div>
+<p class="fine" data-t="recordNote">الحد الأقصى للتسجيل 3 دقائق. لا يُرفع الملف إلى أي خادم.</p>
+<audio id="player" controls hidden></audio>
+</div>
+<div class="card transcript"><div class="section-title"><h2 data-t="transcript">نص الكلام</h2><span data-t="optional">اختياري</span></div><p data-t="transcriptNote">الصق النص الذي قلته فعلاً، أو استخدم الإملاء من لوحة مفاتيح الآيفون. النص ضروري لحساب سرعة الكلام والكلمات المتكررة.</p><textarea id="transcript" rows="5" data-ph="placeholder"></textarea><div class="text-tools"><span id="word-count"></span><button class="ghost" id="recalc" data-t="updateText">تحديث التحليل النصي</button></div></div>
+<button class="primary full" id="analyze" data-t="analyze" disabled>حلّل التسجيل</button>
+</section>
+<section id="results" hidden>
+<div class="section-title"><h1 data-t="report">تقرير التدريب</h1><button id="new" class="ghost" data-t="new">تدريب جديد</button></div>
+<div class="summary card"><span class="status"><i></i><span data-t="actual">تحليل التسجيل الفعلي</span></span><h2 id="result-title"></h2><p id="result-summary"></p><canvas id="result-wave" width="720" height="130" aria-label="Recording energy over time"></canvas><div class="axis"><span>0s</span><span id="wave-end"></span></div></div>
+<div id="metrics" class="metrics"></div>
+<div class="card"><h2 data-t="feedback">ملاحظات عملية</h2><div id="feedback-list" class="feedback"></div></div>
+<div class="card"><h2 data-t="words">الكلمات والتعبيرات المتكررة</h2><div id="word-list"></div><p class="fine" data-t="wordNote">القائمة تعتمد على النص المدخل وليست تعرفًا تلقائيًا على الصوت. تكرار الكلمات ليس بالضرورة مشكلة.</p></div>
+<p class="notice" data-t="limits">قياسات الصوت تقريبية وتتأثر بضوضاء الخلفية والميكروفون. لا يقيس التطبيق الثقة أو الشخصية أو جودة النطق طبيًا، ولا يميز الصمت عن الكلام بشكل مؤكد.</p>
+<div class="actions"><button id="save" class="primary" data-t="save">حفظ النتائج محليًا</button><button id="export" class="ghost" data-t="export">تنزيل التقرير JSON</button></div><p id="save-status" role="status"></p>
+<button id="edit" class="ghost full" data-t="edit">تعديل النص أو التسجيل</button>
+</section>
+<section id="history" hidden>
+<div class="section-title"><h1 data-t="history">سجل التدريبات</h1><button id="clear-history" class="ghost" data-t="clear">مسح السجل</button></div>
+<div id="history-stats" class="metrics"></div><div id="history-list"></div>
+</section>
+<section id="settings" hidden>
+<h1 data-t="settings">الإعدادات</h1>
+<div class="card"><h2 data-t="privacy">الخصوصية</h2><p data-t="privacyInfo">الصوت والتحليل يعملان محليًا داخل المتصفح. التسجيل والنص يبقيان في الذاكرة فقط. عند حفظ النتائج يُخزّن ملخص الأرقام دون التسجيل أو النص. استخدام إملاء لوحة المفاتيح يخضع لإعدادات Apple.</p></div>
+<div class="card"><h2 data-t="install">ثبّت VoiceMirror</h2><ol><li data-t="step1">افتح رابط GitHub Pages في Safari عبر HTTPS.</li><li data-t="step2">اضغط مشاركة (Share).</li><li data-t="step3">اختر Add to Home Screen ثم Add.</li></ol><p data-t="offline">تعمل الواجهة والتحليل المحلي بعد تخزين ملفات التطبيق أول مرة. إذن الميكروفون ودعم الترميز يختلفان حسب المتصفح.</p></div>
+<div class="card"><h2>VoiceMirror v1.0</h2><p data-t="about">مشروع تعليمي للتدريب على التواصل، بدون حسابات أو مفاتيح API.</p></div>
+</section>
+</main>
+<nav><button data-page="practice" class="active"><span>◉</span><span data-t="practice">تدريب</span></button><button data-page="results"><span>▥</span><span data-t="report">تقرير</span></button><button data-page="history"><span>◷</span><span data-t="history">السجل</span></button><button data-page="settings"><span>⚙</span><span data-t="settings">الإعدادات</span></button></nav>
+</div>
+<script src="./analysis.js"></script><script src="./app.js"></script>
+</body></html>
